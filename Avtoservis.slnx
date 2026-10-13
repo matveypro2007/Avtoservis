@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BookApp.Console/Avtoservis.Console.csproj" />
+  <Project Path="BookApp.Core/Avtoservis.Core.csproj" />
+  <Project Path="BookApp.WinForms/Avtoservis.WinForms.csproj" />
+</Solution>
