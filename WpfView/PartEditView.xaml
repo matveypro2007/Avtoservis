@@ -1,0 +1,68 @@
+﻿<local:ViewBase x:Class="Avtoservis.WpfView.PartEditView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Avtoservis.WpfView"
+        Title="{Binding Title}"
+        Width="440"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5F7FA">
+
+    <local:ViewBase.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#1565C0" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="0,4,0,10" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="BorderBrush" Value="#CFD8DC" />
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+    </local:ViewBase.Resources>
+
+    <StackPanel Margin="22">
+        <TextBlock Text="{Binding Title}"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   Foreground="#0D47A1"
+                   Margin="0,0,0,14" />
+
+        <TextBlock Text="Название" FontWeight="SemiBold" Foreground="#37474F" />
+        <TextBox Text="{Binding Part.Name, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Text="Категория" FontWeight="SemiBold" Foreground="#37474F" />
+        <TextBox Text="{Binding Part.Category, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Text="Фирма" FontWeight="SemiBold" Foreground="#37474F" />
+        <TextBox Text="{Binding Part.Brand, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Text="Цена, руб." FontWeight="SemiBold" Foreground="#37474F" />
+        <TextBox Text="{Binding Part.Price, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                 ToolTip="Введите целое число" />
+
+        <TextBlock Text="Количество, шт." FontWeight="SemiBold" Foreground="#37474F" />
+        <TextBox Text="{Binding Part.Count, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"
+                 ToolTip="Введите целое число" />
+
+        <TextBlock Text="{Binding Error}"
+                   Foreground="#C62828"
+                   TextWrapping="Wrap"
+                   MinHeight="20"
+                   Margin="0,2,0,6" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Сохранить" Command="{Binding SaveCommand}" IsDefault="True" Width="120" />
+            <Button Content="Отмена" Command="{Binding CancelCommand}" Background="#78909C" Width="120" Margin="0" />
+        </StackPanel>
+    </StackPanel>
+</local:ViewBase>

@@ -1,5 +1,13 @@
 <Solution>
+  <Folder Name="/WpfView/">
+    <Project Path="WpfView/Avtoservis.WpfView.csproj" />
+  </Folder>
   <Project Path="BookApp.Console/Avtoservis.Console.csproj" />
   <Project Path="BookApp.Core/Avtoservis.Core.csproj" />
   <Project Path="BookApp.WinForms/Avtoservis.WinForms.csproj" />
+  <Project Path="BusinessLogic/BusinessLogic.csproj" />
+  <Project Path="DataAccessLayer/DataAccessLayer.csproj" />
+  <Project Path="Shared/Shared.csproj" />
+  <Project Path="Presenter/Presenter.csproj" />
+  <Project Path="ViewModel/ViewModel.csproj" />
 </Solution>

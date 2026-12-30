@@ -1,0 +1,174 @@
+﻿<local:ViewBase x:Class="Avtoservis.WpfView.MainView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Avtoservis.WpfView"
+        Title="Склад автозапчастей — MVVM (ViewModelFirst)"
+        Height="680" Width="1140"
+        MinHeight="560" MinWidth="920"
+        WindowStartupLocation="CenterScreen"
+        Background="#EEF3F7">
+
+    <local:ViewBase.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#1565C0" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="15,8" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#0D47A1" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#B0BEC5" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="RowBackground" Value="White" />
+            <Setter Property="AlternatingRowBackground" Value="#F7F9FB" />
+            <Setter Property="BorderBrush" Value="#CFD8DC" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#E0E0E0" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+        </Style>
+    </local:ViewBase.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- заголовок -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Склад автозапчастей"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       Foreground="#0D47A1" />
+            <TextBlock Text="Практическая работа №5 — MVVM, ViewModelFirst, WPF"
+                       FontSize="14"
+                       Foreground="#607D8B"
+                       Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- панель команд -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <Button Content="Добавить" Command="{Binding AddCommand}" />
+            <Button Content="Изменить" Command="{Binding EditCommand}" />
+            <Button Content="Удалить" Command="{Binding DeleteCommand}" />
+            <Button Content="Обновить" Command="{Binding RefreshCommand}" />
+            <Button Content="По категориям" Command="{Binding GroupCommand}" />
+            <Button Content="Общая сумма" Command="{Binding TotalCommand}" />
+        </WrapPanel>
+
+        <!-- таблица деталей и панель сведений -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <DataGrid Grid.Column="0"
+                      ItemsSource="{Binding Parts}"
+                      SelectedItem="{Binding SelectedPart, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55" />
+                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="2*" />
+                    <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="1.4*" />
+                    <DataGridTextColumn Header="Фирма" Binding="{Binding Brand}" Width="1.4*" />
+                    <DataGridTextColumn Header="Цена, руб."
+                                        Binding="{Binding Price, StringFormat={}{0:N0}}"
+                                        Width="110" />
+                    <DataGridTextColumn Header="Кол-во" Binding="{Binding Count}" Width="80" />
+                    <DataGridTextColumn Header="Стоимость, руб."
+                                        Binding="{Binding TotalPrice, StringFormat={}{0:N0}}"
+                                        Width="135" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Border Grid.Column="1"
+                    Background="White"
+                    CornerRadius="8"
+                    Padding="18"
+                    Margin="16,0,0,0"
+                    BorderBrush="#CFD8DC"
+                    BorderThickness="1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Выбранная деталь"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263238" />
+                        <TextBlock Text="{Binding SelectedPartInfo}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,10,0,0"
+                                   Foreground="#455A64"
+                                   FontSize="14"
+                                   LineHeight="22" />
+
+                        <Separator Margin="0,18,0,18" />
+
+                        <TextBlock Text="Итоги"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263238" />
+                        <TextBlock Text="{Binding TotalText}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="#1565C0"
+                                   Margin="0,10,0,0" />
+
+                        <Separator Margin="0,18,0,18" />
+
+                        <TextBlock Text="Сообщение"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263238" />
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,10,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="14" />
+                                    <Setter Property="Foreground" Value="#2E7D32" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                            <Setter Property="Foreground" Value="#C62828" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- строка состояния -->
+        <StatusBar Grid.Row="3"
+                   Margin="0,12,0,0"
+                   Background="White"
+                   BorderBrush="#CFD8DC"
+                   BorderThickness="1">
+            <StatusBarItem DockPanel.Dock="Right">
+                <TextBlock Text="{Binding PartsCountText}" Foreground="#607D8B" />
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#455A64" />
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</local:ViewBase>
