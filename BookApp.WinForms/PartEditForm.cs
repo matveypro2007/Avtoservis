@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
-using Avtoservis.Core;
+using Shared;
 
 namespace Avtoservis.WinForms
 {
@@ -12,7 +12,7 @@ namespace Avtoservis.WinForms
             Text = "Добавление детали";
         }
 
-        public PartEditForm(Part p)
+        public PartEditForm(PartDto p)
         {
             InitializeComponent();
             Text = "Редактирование детали";

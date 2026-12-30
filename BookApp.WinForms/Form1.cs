@@ -1,104 +1,140 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
-using Avtoservis.Core;
+using Shared;
 
 namespace Avtoservis.WinForms
 {
-    public partial class Form1 : Form
+    // пассивный вид на winforms, только кидает события и показывает данные
+    public partial class Form1 : Form, IMainView
     {
-        Logic logic = new Logic();
+        // события действий пользователя
+        public event EventHandler? ViewLoaded;
+        public event Action<PartDto>? AddPartClicked;
+        public event Action<PartDto>? EditPartClicked;
+        public event Action<int>? DeletePartClicked;
+        public event EventHandler? GroupClicked;
+        public event EventHandler? TotalClicked;
 
         public Form1()
         {
             InitializeComponent();
-            UpdateGrid();
         }
 
-        void UpdateGrid()
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            ViewLoaded?.Invoke(this, EventArgs.Empty);
+        }
+
+        // методы перерисовки, которые дергает презентер
+        public void DisplayParts(List<PartDto> parts)
         {
             dgv.DataSource = null;
-            dgv.DataSource = logic.GetAll();
+            dgv.DataSource = parts;
         }
 
-        private void btnAdd_Click(object sender, EventArgs e)
+        public void ShowMessage(string message, string title = "Информация")
         {
-            PartEditForm form = new PartEditForm();
-            if (form.ShowDialog() == DialogResult.OK)
-            {
-                string name = form.txtName.Text;
-                string cat = form.txtCategory.Text;
-                string brand = form.txtBrand.Text;
-                int price = 0;
-                int.TryParse(form.txtPrice.Text, out price);
-                int count = 0;
-                int.TryParse(form.txtStock.Text, out count);
-
-                logic.AddPart(name, cat, brand, price, count);
-                UpdateGrid();
-            }
+            MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnEdit_Click(object sender, EventArgs e)
+        public void ShowError(string error)
         {
-            if (dgv.CurrentRow == null)
-            {
-                MessageBox.Show("Выбери строку!");
-                return;
-            }
-
-            Part p = (Part)dgv.CurrentRow.DataBoundItem;
-            PartEditForm form = new PartEditForm(p);
-            if (form.ShowDialog() == DialogResult.OK)
-            {
-                string name = form.txtName.Text;
-                string cat = form.txtCategory.Text;
-                string brand = form.txtBrand.Text;
-                int price = 0;
-                int.TryParse(form.txtPrice.Text, out price);
-                int count = 0;
-                int.TryParse(form.txtStock.Text, out count);
-
-                logic.EditPart(p.Id, name, cat, brand, price, count);
-                UpdateGrid();
-            }
+            MessageBox.Show(error, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        private void btnDelete_Click(object sender, EventArgs e)
+        public void ShowGroupedData(Dictionary<string, List<PartDto>> dict)
         {
-            if (dgv.CurrentRow == null)
-            {
-                MessageBox.Show("Выбери строку!");
-                return;
-            }
-
-            Part p = (Part)dgv.CurrentRow.DataBoundItem;
-            logic.DeletePart(p.Id);
-            UpdateGrid();
-        }
-
-        private void btnGroup_Click(object sender, EventArgs e)
-        {
-            Dictionary<string, List<Part>> dict = logic.GetGroupedByCategory();
             string text = "";
-
             foreach (var item in dict)
             {
                 text = text + "Категория: " + item.Key + "\n";
-                foreach (Part p in item.Value)
+                foreach (PartDto p in item.Value)
                 {
                     text = text + "  - " + p.Name + " (" + p.Count + " шт.)\n";
                 }
                 text = text + "\n";
             }
-
             MessageBox.Show(text, "По категориям");
+        }
+
+        public void ShowTotalStock(int total)
+        {
+            MessageBox.Show("Общая стоимость склада: " + total + " руб.", "Итого");
+        }
+
+        // обработчики нажатий на кнопки
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            PartEditForm form = new PartEditForm();
+            if (form.ShowDialog() == DialogResult.OK)
+            {
+                int price = 0;
+                int.TryParse(form.txtPrice.Text, out price);
+                int count = 0;
+                int.TryParse(form.txtStock.Text, out count);
+
+                PartDto dto = new PartDto
+                {
+                    Name = form.txtName.Text,
+                    Category = form.txtCategory.Text,
+                    Brand = form.txtBrand.Text,
+                    Price = price,
+                    Count = count
+                };
+
+                AddPartClicked?.Invoke(dto);
+            }
+        }
+
+        private void btnEdit_Click(object sender, EventArgs e)
+        {
+            if (dgv.CurrentRow?.DataBoundItem is not PartDto p)
+            {
+                ShowError("Выбери строку!");
+                return;
+            }
+            PartEditForm form = new PartEditForm(p);
+            if (form.ShowDialog() == DialogResult.OK)
+            {
+                int price = 0;
+                int.TryParse(form.txtPrice.Text, out price);
+                int count = 0;
+                int.TryParse(form.txtStock.Text, out count);
+
+                PartDto dto = new PartDto
+                {
+                    Id = p.Id,
+                    Name = form.txtName.Text,
+                    Category = form.txtCategory.Text,
+                    Brand = form.txtBrand.Text,
+                    Price = price,
+                    Count = count
+                };
+
+                EditPartClicked?.Invoke(dto);
+            }
+        }
+
+        private void btnDelete_Click(object sender, EventArgs e)
+        {
+            if (dgv.CurrentRow?.DataBoundItem is not PartDto p)
+            {
+                ShowError("Выбери строку!");
+                return;
+            }
+            DeletePartClicked?.Invoke(p.Id);
+        }
+
+        private void btnGroup_Click(object sender, EventArgs e)
+        {
+            GroupClicked?.Invoke(this, EventArgs.Empty);
         }
 
         private void btnTotal_Click(object sender, EventArgs e)
         {
-            int sum = logic.GetTotalStockPrice();
-            MessageBox.Show("Общая стоимость склада: " + sum + " руб.", "Итого");
+            TotalClicked?.Invoke(this, EventArgs.Empty);
         }
     }
 }
