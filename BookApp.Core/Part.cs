@@ -1,25 +1,25 @@
 ﻿namespace Avtoservis.Core
 {
     /// <summary>
-    /// Класс запчасти для склада автосервиса
+    /// деталь на складе автосервиса
     /// </summary>
-    public class Part
+    public class Part : IDomainObject
     {
-        /// <summary> Идентификатор </summary>
         public int Id { get; set; }
-        /// <summary> Наименование детали </summary>
-        public string Name { get; set; }
-        /// <summary> Категория (узел автомобиля) </summary>
-        public string Category { get; set; }
-        /// <summary> Производитель </summary>
-        public string Brand { get; set; }
-        /// <summary> Цена в рублях </summary>
+        public string Name { get; set; } = string.Empty;
+        public string Category { get; set; } = string.Empty;
+        public string Brand { get; set; } = string.Empty;
         public int Price { get; set; }
-        /// <summary> Количество на складе </summary>
         public int Count { get; set; }
 
+        /// <summary>
+        /// пустой конструктор для создания объекта и работы orm
+        /// </summary>
         public Part() { }
 
+        /// <summary>
+        /// создать деталь с заданными полями
+        /// </summary>
         public Part(int id, string name, string category, string brand, int price, int count)
         {
             Id = id;
@@ -30,10 +30,12 @@
             Count = count;
         }
 
+        /// <summary>
+        /// вернуть строковое описание детали
+        /// </summary>
         public override string ToString()
         {
             return "[" + Id + "] " + Name + " (" + Brand + "), Категория: " + Category + ", Цена: " + Price + " руб., Кол-во: " + Count + " шт.";
         }
     }
 }
-//gotovo
